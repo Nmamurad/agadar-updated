@@ -1,0 +1,28 @@
+"""Lightweight geo utilities – no external dependency required."""
+
+import math
+
+
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """
+    Return the great-circle distance in kilometres between two points
+    specified as (latitude, longitude) in decimal degrees.
+    """
+    R = 6371.0  # Earth radius in km
+
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlambda = math.radians(lon2 - lon1)
+
+    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+    return 2 * R * math.asin(math.sqrt(a))
+
+
+def is_within_radius(
+    center_lat: float,
+    center_lon: float,
+    point_lat: float,
+    point_lon: float,
+    radius_km: float,
+) -> bool:
+    return haversine_km(center_lat, center_lon, point_lat, point_lon) <= radius_km

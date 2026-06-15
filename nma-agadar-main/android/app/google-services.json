@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "754349349795",
+    "project_id": "agadar-e3e04",
+    "storage_bucket": "agadar-e3e04.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:754349349795:android:54cfb21a9296f05dd21816",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzY6uOw516f8eV-TvQqvP1m8E_2Y0s2QU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
