@@ -22,3 +22,11 @@ class CheckInCreate(BaseModel):
     latitude:  Optional[float] = None
     longitude: Optional[float] = None
     message:   Optional[str]   = None
+
+
+class SosCreate(BaseModel):
+    emergency_type:   str
+    emergency_number: str
+    latitude:         float
+    longitude:        float
+    contacts:         Optional[List[str]] = None

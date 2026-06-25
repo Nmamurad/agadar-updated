@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 from app.firebase_admin_setup import initialize_firebase
-from app.routers import alerts, notifications, emergency_contacts, statistics, users, check_in
+from app.routers import alerts, notifications, emergency_contacts, statistics, users, check_in, kurdistan, sos
 
 
 @asynccontextmanager
@@ -34,6 +34,8 @@ app.include_router(emergency_contacts.router,  prefix="/v1")
 app.include_router(statistics.router,          prefix="/v1")
 app.include_router(users.router,               prefix="/v1")
 app.include_router(check_in.router,            prefix="/v1")
+app.include_router(kurdistan.router,           prefix="/v1")
+app.include_router(sos.router,                 prefix="/v1")
 
 
 @app.get("/v1/health", tags=["Health"])

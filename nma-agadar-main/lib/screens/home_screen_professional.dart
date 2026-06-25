@@ -6,12 +6,14 @@ import '../config/app_theme.dart';
 import '../models/alert_model.dart';
 import '../providers/alert_provider.dart';
 import '../providers/notification_provider.dart';
+import '../providers/user_provider.dart';
 import '../services/language_service.dart';
 import '../services/location_service.dart';
 import '../services/api_service.dart';
 import 'alert_detail_screen.dart';
 import 'emergency_contacts_screen.dart';
 import 'check_in_safe_screen.dart';
+import 'kurdistan_globe_screen.dart';
 
 class HomeProfessionalScreen extends StatefulWidget {
   const HomeProfessionalScreen({super.key});
@@ -21,6 +23,44 @@ class HomeProfessionalScreen extends StatefulWidget {
 }
 
 class _HomeProfessionalScreenState extends State<HomeProfessionalScreen> {
+  static const List<Map<String, dynamic>> _sosOptions = [
+    {
+      'type': 'medical',
+      'label': 'Ambulance / Medical Emergency',
+      'number': '122',
+      'icon': Icons.local_hospital,
+      'color': AppTheme.errorColor,
+    },
+    {
+      'type': 'police',
+      'label': 'Police',
+      'number': '104',
+      'icon': Icons.local_police,
+      'color': AppTheme.primaryColor,
+    },
+    {
+      'type': 'fire',
+      'label': 'Fire / Civil Defense',
+      'number': '115',
+      'icon': Icons.local_fire_department,
+      'color': AppTheme.highOrange,
+    },
+    {
+      'type': 'general',
+      'label': 'General Emergency',
+      'number': '911',
+      'icon': Icons.emergency,
+      'color': AppTheme.warningColor,
+    },
+    {
+      'type': 'violence',
+      'label': 'Violence Support',
+      'number': '119',
+      'icon': Icons.support_agent,
+      'color': AppTheme.infoColor,
+    },
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -308,6 +348,17 @@ class _HomeProfessionalScreenState extends State<HomeProfessionalScreen> {
                 label: lang.tr('safe_zones_action'),
                 onTap: () =>
                     Navigator.pushNamed(context, '/safe-zones'),
+              ),
+              _buildQuickActionCard(
+                context,
+                icon: Icons.public,
+                label: lang.tr('kurdistan_live_action'),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const KurdistanGlobeScreen(),
+                  ),
+                ),
               ),
             ],
           ),
@@ -710,32 +761,158 @@ class _HomeProfessionalScreenState extends State<HomeProfessionalScreen> {
   void _showSOSDialog(BuildContext context, LanguageService lang) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(lang.tr('emergency_sos')),
-        content: Text(lang.tr('sos_confirm_body')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(lang.tr('cancel')),
+      barrierDismissible: false,
+      builder: (ctx) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        backgroundColor: AppTheme.surfaceColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            color: AppTheme.surfaceColor,
           ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _sendSOS(context, lang);
-            },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.errorColor),
-            child: Text(lang.tr('send')),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppTheme.lg),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppTheme.primaryColor, AppTheme.errorColor],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(24),
+                    topRight: Radius.circular(24),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.emergency, color: Colors.white, size: 30),
+                    const SizedBox(height: AppTheme.sm),
+                    Text(
+                      lang.tr('select_emergency_type'),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Choose one option. The app will call that emergency number immediately after selection.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.white,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppTheme.lg),
+                child: DropdownButtonFormField<String>(
+                  value: null,
+                  isExpanded: true,
+                  iconEnabledColor: AppTheme.primaryColor,
+                  dropdownColor: AppTheme.surfaceColor,
+                  decoration: InputDecoration(
+                    labelText: lang.tr('select_emergency_type'),
+                    hintText: lang.tr('select_emergency_type'),
+                    filled: true,
+                    fillColor: const Color(0xFFF5F5F7),
+                    prefixIcon: const Icon(Icons.category_outlined,
+                        color: AppTheme.primaryColor),
+                  ),
+                  items: _sosOptions
+                      .map(
+                        (option) => DropdownMenuItem<String>(
+                          value: option['type'] as String,
+                          child: Row(
+                            children: [
+                              Icon(
+                                option['icon'] as IconData,
+                                color: option['color'] as Color,
+                                size: 22,
+                              ),
+                              const SizedBox(width: AppTheme.md),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      option['label'] as String,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: AppTheme.textDark,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Dial ${option['number']}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppTheme.textLight,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    Navigator.pop(ctx);
+                    _sendSOS(context, lang, value);
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: AppTheme.lg,
+                  right: AppTheme.lg,
+                  bottom: AppTheme.lg,
+                ),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(lang.tr('cancel')),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Future<void> _sendSOS(BuildContext context, LanguageService lang) async {
+  Future<void> _sendSOS(
+      BuildContext context, LanguageService lang, String emergencyType) async {
     final locationService = context.read<LocationService>();
     final apiService = context.read<ApiService>();
+    final currentUser = context.read<UserProvider>().currentUser;
     final user = FirebaseAuth.instance.currentUser;
+    final selectedOption = _sosOptions.firstWhere(
+      (option) => option['type'] == emergencyType,
+      orElse: () => _sosOptions[3],
+    );
+    final emergencyNumber = selectedOption['number'] as String;
+    final familyContacts = currentUser?.familyMembers
+            .map((member) => member.phone.trim())
+            .where((phone) => phone.isNotEmpty)
+            .toList() ??
+        const <String>[];
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(lang.tr('loading'))),
@@ -758,26 +935,38 @@ class _HomeProfessionalScreenState extends State<HomeProfessionalScreen> {
         userId: user.uid,
         latitude: pos.latitude,
         longitude: pos.longitude,
+        emergencyType: emergencyType,
+        emergencyNumber: emergencyNumber,
+        contacts: familyContacts,
       );
 
-      final mapsLink =
-          'https://maps.google.com/?q=${pos.latitude},${pos.longitude}';
-      final body = Uri.encodeComponent(
-          'AGADER SOS — I need help!\nLocation: $mapsLink');
-      const emergencyNumbers = '112,113,114,115';
-      final smsUri = Uri.parse('sms:$emergencyNumbers?body=$body');
+      await apiService.submitEmergencySos(
+        userId: user.uid,
+        emergencyType: emergencyType,
+        emergencyNumber: emergencyNumber,
+        latitude: pos.latitude,
+        longitude: pos.longitude,
+        contacts: familyContacts,
+      ).catchError((e) {
+        debugPrint('SOS backend notification failed, continuing with call: $e');
+      });
 
-      if (await canLaunchUrl(smsUri)) {
-        await launchUrl(smsUri, mode: LaunchMode.externalApplication);
+      final callUri = Uri.parse('tel:$emergencyNumber');
+
+      if (await canLaunchUrl(callUri)) {
+        await launchUrl(callUri, mode: LaunchMode.externalApplication);
       }
 
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(lang.tr('send')),
-          backgroundColor: AppTheme.errorColor,
+          content: Text(
+            'SOS sent successfully. Calling $emergencyNumber now.',
+          ),
+          backgroundColor: AppTheme.successColor,
         ),
       );
+
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -788,4 +977,5 @@ class _HomeProfessionalScreenState extends State<HomeProfessionalScreen> {
       );
     }
   }
+
 }

@@ -1,6 +1,34 @@
 enum UserRole { admin, user, responder }
 enum UserLanguage { ku, ar, en }
 
+class FamilyMember {
+  final String name;
+  final String phone;
+  final String location;
+  final String relationship;
+
+  FamilyMember({
+    required this.name,
+    required this.phone,
+    required this.location,
+    this.relationship = 'Other',
+  });
+
+  Map<String, dynamic> toMap() => {
+        'name': name,
+        'phone': phone,
+        'location': location,
+        'relationship': relationship,
+      };
+
+  factory FamilyMember.fromMap(Map<String, dynamic> map) => FamilyMember(
+        name: map['name'] as String? ?? '',
+        phone: map['phone'] as String? ?? '',
+        location: map['location'] as String? ?? '',
+        relationship: map['relationship'] as String? ?? 'Other',
+      );
+}
+
 class AppUser {
   final String uid;
   final String email;
@@ -18,7 +46,8 @@ class AppUser {
   final bool receiveNotifications;
   final UserLanguage language;
   final bool enableLocationTracking;
-  final List<String> subscribedCategories; // earthquake, flood, fire, etc.
+  final List<String> subscribedCategories;
+  final List<FamilyMember> familyMembers;
 
   AppUser({
     required this.uid,
@@ -38,6 +67,7 @@ class AppUser {
     this.language = UserLanguage.en,
     this.enableLocationTracking = false,
     this.subscribedCategories = const [],
+    this.familyMembers = const [],
   });
 
   // Convert to Map for Firestore
@@ -60,6 +90,7 @@ class AppUser {
       'language': language.toString().split('.').last,
       'enableLocationTracking': enableLocationTracking,
       'subscribedCategories': subscribedCategories,
+      'familyMembers': familyMembers.map((m) => m.toMap()).toList(),
     };
   }
 
@@ -83,6 +114,9 @@ class AppUser {
       language: _parseLanguage(map['language'] as String?),
       enableLocationTracking: map['enableLocationTracking'] as bool? ?? false,
       subscribedCategories: List<String>.from(map['subscribedCategories'] as List? ?? []),
+      familyMembers: (map['familyMembers'] as List? ?? [])
+          .map((e) => FamilyMember.fromMap(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 

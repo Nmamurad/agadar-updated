@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     # ── FCM ────────────────────────────────────────────────────────────────────
     # FCM is handled via Firebase Admin SDK — no extra key needed.
 
+    # ── External data feeds (Kurdistan live overview) ───────────────────────────
+    # Free key from https://firms.modaps.eosdis.nasa.gov/api/map_key/
+    # Leave blank and the fires layer will simply return an empty list.
+    nasa_firms_map_key: str = ""
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

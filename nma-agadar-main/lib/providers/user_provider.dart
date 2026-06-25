@@ -38,18 +38,21 @@ class UserProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final user = _authService.currentUser;
-      if (user != null) {
-        // Fetch user data from Firestore or backend
-        _currentUser = AppUser(
-          uid: user.uid,
-          email: user.email ?? '',
-          displayName: user.displayName,
-          photoUrl: user.photoURL,
-          role: UserRole.user,
-          createdAt: user.metadata.creationTime ?? DateTime.now(),
-          lastLogin: user.metadata.lastSignInTime,
-        );
+      final firebaseUser = _authService.currentUser;
+      if (firebaseUser != null) {
+        // Always read from Firestore so phone/location/DOB/familyMembers are loaded
+        final appUser = await _authService.getUserData(firebaseUser.uid);
+        _currentUser = appUser ??
+            AppUser(
+              uid: firebaseUser.uid,
+              email: firebaseUser.email ?? '',
+              displayName: firebaseUser.displayName,
+              photoUrl: firebaseUser.photoURL,
+              role: UserRole.user,
+              createdAt:
+                  firebaseUser.metadata.creationTime ?? DateTime.now(),
+              lastLogin: firebaseUser.metadata.lastSignInTime,
+            );
       }
     } catch (e) {
       _error = 'Failed to initialize user: $e';

@@ -47,6 +47,7 @@ dependencies:
   # Maps / location visualization
   flutter_map: ^7.0.2
   latlong2: ^0.9.1
+  flutter_earth_globe: ^2.2.1
   
   # HTTP client
   http: ^1.1.0
@@ -62,6 +63,7 @@ dependencies:
   intl: ^0.20.2
   flutter_localizations:
     sdk: flutter
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:
@@ -89,6 +91,8 @@ flutter:
   
   assets:
     - assets/images/
+    - assets/guides/
+    - assets/globe/
     - assets/guides/sorani_guides.json
 
   # To add assets to your application, add an assets section, like this:

@@ -176,6 +176,8 @@ class ApiService {
     required String userId,
     required double latitude,
     required double longitude,
+    String? emergencyType,
+    String? emergencyNumber,
     List<String>? contacts,
   }) async {
     try {
@@ -184,12 +186,50 @@ class ApiService {
         'userId': userId,
         'latitude': latitude,
         'longitude': longitude,
+        'emergencyType': emergencyType,
+        'emergencyNumber': emergencyNumber,
         'contacts': contacts ?? [],
         'timestamp': FieldValue.serverTimestamp(),
       });
       debugPrint('✅ SOS submitted to Firestore');
     } catch (e) {
       debugPrint('❌ submitSos: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> submitEmergencySos({
+    required String userId,
+    required String emergencyType,
+    required String emergencyNumber,
+    required double latitude,
+    required double longitude,
+    List<String>? contacts,
+  }) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$_baseUrl/sos'),
+            headers: await _headers,
+            body: jsonEncode({
+              'userId': userId,
+              'emergencyType': emergencyType,
+              'emergencyNumber': emergencyNumber,
+              'latitude': latitude,
+              'longitude': longitude,
+              'contacts': contacts ?? [],
+            }),
+          )
+          .timeout(const Duration(seconds: 8));
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        debugPrint('✅ Emergency SOS broadcast through backend');
+        return;
+      }
+
+      throw Exception('SOS broadcast failed: ${response.statusCode}');
+    } catch (e) {
+      debugPrint('❌ submitEmergencySos: $e');
       rethrow;
     }
   }
@@ -476,6 +516,40 @@ class ApiService {
       debugPrint('⚠️ Could not seed safe zones: $e');
     }
     return List<Map<String, dynamic>>.from(defaults);
+  }
+
+  // ===== KURDISTAN LIVE OVERVIEW (weather / fires / earthquakes) =====
+  Future<Map<String, dynamic>> getKurdistanOverview() async {
+    try {
+      final uri = Uri.parse('$_baseUrl/kurdistan/overview');
+      debugPrint('🔄 GET $uri');
+
+      final response = await http
+          .get(uri, headers: await _headers)
+          .timeout(const Duration(seconds: 10));
+      debugPrint('📡 Kurdistan overview response: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      }
+      debugPrint('❌ Kurdistan overview error: ${response.statusCode}');
+      return {
+        'weather': [],
+        'fires': [],
+        'earthquakes': [],
+        'firesEnabled': false,
+        'error': 'http_${response.statusCode}',
+      };
+    } catch (e) {
+      debugPrint('❌ getKurdistanOverview exception: $e');
+      return {
+        'weather': [],
+        'fires': [],
+        'earthquakes': [],
+        'firesEnabled': false,
+        'error': e.toString(),
+      };
+    }
   }
 
   // ===== HEALTH CHECK =====

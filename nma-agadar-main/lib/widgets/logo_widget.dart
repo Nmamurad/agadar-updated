@@ -9,12 +9,10 @@ class LogoWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = Image.asset(
-      'assets/images/logo.jpeg',
+      'assets/images/logo.png',
       width: size,
       height: size,
-
-      
-      fit: BoxFit.cover,
+      fit: BoxFit.contain,
     );
 
     if (heroTag == null) return image;

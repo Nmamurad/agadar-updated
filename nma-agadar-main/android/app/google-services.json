@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "754349349795",
+    "firebase_url": "https://agadar-e3e04-default-rtdb.asia-southeast1.firebasedatabase.app",
     "project_id": "agadar-e3e04",
     "storage_bucket": "agadar-e3e04.firebasestorage.app"
   },
@@ -12,7 +13,20 @@
           "package_name": "com.example.flutter_application_1"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "754349349795-ditjocnq755d4oj9rdp41to2t52jltjk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.flutter_application_1",
+            "certificate_hash": "cc13e0afdaf8ff64126321860fd45cece5a3f179"
+          }
+        },
+        {
+          "client_id": "754349349795-b8s9lg41dcf36j8siltq3sdg8n3255cg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAzY6uOw516f8eV-TvQqvP1m8E_2Y0s2QU"
@@ -20,7 +34,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "754349349795-b8s9lg41dcf36j8siltq3sdg8n3255cg.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "754349349795-3vnh8ku8l8lf2evce67pp6g75kde93p9.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApplication1"
+              }
+            }
+          ]
         }
       }
     }

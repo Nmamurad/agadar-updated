@@ -127,15 +127,13 @@ class MyApp extends StatelessWidget {
             navigatorKey: appNavigatorKey,
             debugShowCheckedModeBanner: false,
             title: 'AGADER',
-            locale: languageService.isKurdish
-                ? const Locale('ku')
-                : const Locale('en'),
+            locale: const Locale('en'),
             localizationsDelegates: const [
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            supportedLocales: const [Locale('en'), Locale('ku')],
+            supportedLocales: const [Locale('en')],
             theme: AppTheme.darkTheme,
             builder: (context, child) => Directionality(
               textDirection: languageService.textDirection,
@@ -175,7 +173,6 @@ class _SplashScreenState extends State<SplashScreen>
 
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
-  late Animation<double> _textAnimation;
   late Animation<double> _glowAnimation;
   late Animation<Alignment> _gradientAnimation;
 
@@ -200,12 +197,6 @@ class _SplashScreenState extends State<SplashScreen>
         Tween<double>(begin: 0.7, end: 1).animate(CurvedAnimation(
       parent: _mainController,
       curve: Curves.easeOutBack,
-    ));
-
-    _textAnimation =
-        Tween<double>(begin: 50, end: 0).animate(CurvedAnimation(
-      parent: _mainController,
-      curve: Curves.easeOut,
     ));
 
     _glowAnimation =
@@ -269,58 +260,40 @@ class _SplashScreenState extends State<SplashScreen>
                   opacity: _fadeAnimation,
                   child: ScaleTransition(
                     scale: _scaleAnimation,
-                    child: Container(
-                      width: 170,
-                      height: 170,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.white.withOpacity(0.8),
-                            blurRadius: _glowAnimation.value,
-                            spreadRadius: 10,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Soft diffuse glow — no visible circle edge
+                        Container(
+                          width: 230,
+                          height: 230,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.transparent,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.white
+                                    .withValues(alpha: 0.28),
+                                blurRadius:
+                                    _glowAnimation.value * 2.5,
+                                spreadRadius:
+                                    _glowAnimation.value * 1.2,
+                              ),
+                              BoxShadow(
+                                color: Colors.white
+                                    .withValues(alpha: 0.12),
+                                blurRadius:
+                                    _glowAnimation.value * 5,
+                                spreadRadius: 12,
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: ClipOval(
-                        child: const LogoWidget(size: 170, heroTag: null),
-                      ),
+                        ),
+                        // Logo image — no clip, blends into gradient
+                        const LogoWidget(size: 340, heroTag: null),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 40),
-                AnimatedBuilder(
-                  animation: _mainController,
-                  builder: (context, child) {
-                    return Transform.translate(
-                      offset: Offset(0, _textAnimation.value),
-                      child: Opacity(
-                        opacity: _fadeAnimation.value,
-                        child: const Column(
-                          children: [
-                            Text(
-                              "AGADER",
-                              style: TextStyle(
-                                fontSize: 36,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 4,
-                                color: Colors.white,
-                              ),
-                            ),
-                            SizedBox(height: 10),
-                            Text(
-                              "Smart Emergency Alerts for Kurdistan",
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.white70,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
                 ),
               ],
             ),
@@ -343,13 +316,16 @@ class AuthChecker extends StatelessWidget {
     }
 
     final authService = context.read<AuthService>();
-    final isUserLoggedIn = authService.currentUser != null;
-    if (isUserLoggedIn) {
-      return const MainAppScreen();
-    } else {
+    final currentUser = authService.currentUser;
+    if (currentUser != null && !currentUser.emailVerified) {
+      // Signed in but not verified — sign out so login screen handles it cleanly
+      Future.microtask(() => authService.signOut());
       return const LoginScreen();
     }
+    if (currentUser != null) {
+      return const MainAppScreen();
+    }
+    return const LoginScreen();
   }
 }
 
- 

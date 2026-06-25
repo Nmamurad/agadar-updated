@@ -10,7 +10,7 @@ class LocationService {
 
   LocationService._internal();
 
-  late Position _currentPosition;
+  Position? _currentPosition;
   Stream<Position>? _positionStream;
 
   Future<bool> requestLocationPermission() async {
@@ -78,9 +78,10 @@ class LocationService {
     double longitude,
     double radiusKm,
   ) {
+    if (_currentPosition == null) return false;
     final distance = getDistanceInMeters(
-      _currentPosition.latitude,
-      _currentPosition.longitude,
+      _currentPosition!.latitude,
+      _currentPosition!.longitude,
       latitude,
       longitude,
     );
@@ -95,5 +96,5 @@ class LocationService {
     await Geolocator.openLocationSettings();
   }
 
-  Position get currentPosition => _currentPosition;
+  Position? get currentPosition => _currentPosition;
 }

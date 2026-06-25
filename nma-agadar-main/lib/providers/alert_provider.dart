@@ -52,7 +52,7 @@ class AlertProvider extends ChangeNotifier {
 
       _alerts = alertsList
           .whereType<Map<String, dynamic>>()
-          .map((json) => Alert.fromJson(json as Map<String, dynamic>))
+          .map((json) => Alert.fromJson(json))
           .toList();
       
       if (_alerts.isEmpty && alertsList.isNotEmpty) {
@@ -108,10 +108,12 @@ class AlertProvider extends ChangeNotifier {
   }
 
   List<Alert> getAlertsNearby(double radiusKm) {
+    final pos = _locationService.currentPosition;
+    if (pos == null) return [];
     return _alerts.where((alert) {
       final distance = _locationService.getDistanceInMeters(
-        _locationService.currentPosition.latitude,
-        _locationService.currentPosition.longitude,
+        pos.latitude,
+        pos.longitude,
         alert.latitude,
         alert.longitude,
       );
